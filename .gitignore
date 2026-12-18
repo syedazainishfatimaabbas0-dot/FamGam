@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Private secrets & environment files (NEVER commit API keys!)
+.env
+server/.env
+client/.env
+*.env.local
+
+# Build outputs & large binaries
+client/dist/
+*.apk
+*.aab
+client/android/local.properties
+client/android/.gradle/
+client/android/build/
+client/android/app/build/
+client/android/capacitor-cordova-android-plugins/build/
+
+# Runtime local database & logs
+server/data/
+*.log
+.DS_Store
+Thumbs.db

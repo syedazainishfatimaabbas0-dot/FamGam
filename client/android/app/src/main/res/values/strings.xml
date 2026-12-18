@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Baba &amp; Daughters</string>
+    <string name="title_activity_main">Baba &amp; Daughters</string>
+    <string name="package_name">com.famgam.babadaughters</string>
+    <string name="custom_url_scheme">com.famgam.babadaughters</string>
+</resources>

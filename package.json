@@ -1,0 +1,15 @@
+{
+  "name": "baba-and-daughters-famgam",
+  "version": "1.0.0",
+  "description": "Baba & Daughters (FAMGAM) - Private 3D Family Gaming Application for Baba, Maheen & Mahnoor",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "test:ai": "node --input-type=module -e \"import dotenv from './server/node_modules/dotenv/lib/main.js'; dotenv.config({ path: './server/.env' }); import { testAiConnection } from './server/aiGenerator.js'; console.log(await testAiConnection());\"",
+    "android:sync": "npm --prefix client run build && npm --prefix client run android:sync"
+  }
+}
