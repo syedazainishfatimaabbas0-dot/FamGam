@@ -217,22 +217,33 @@ export const FamilyVoiceCall: React.FC<FamilyVoiceCallProps> = ({
 
   const handleJoinCall = async () => {
     setErrorMsg(null);
+    if (!window.isSecureContext && window.location.hostname !== 'localhost') {
+      setErrorMsg('Microphone requires HTTPS (open your https://...onrender.com link in Chrome!).');
+      soundEngine.playWrong();
+      return;
+    }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setErrorMsg('Mic requires the installed Android APK, localhost, or an HTTPS link!');
+      setErrorMsg('Open this link in Google Chrome (not inside WhatsApp in-app browser) to use Microphone!');
       soundEngine.playWrong();
       return;
     }
 
     setJoining(true);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        },
-        video: false
-      });
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: false
+        });
+      } catch {
+        // Fallback for Android devices that reject advanced audio constraints
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      }
 
       localStreamRef.current = stream;
       inCallRef.current = true;
@@ -302,8 +313,14 @@ export const FamilyVoiceCall: React.FC<FamilyVoiceCallProps> = ({
         }
       );
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Microphone permission denied';
-      setErrorMsg(`Mic blocked: ${msg}. Please allow Microphone permission!`);
+      const errName = err instanceof Error ? err.name : '';
+      let friendly = 'Please tap the 🔒 icon in Chrome address bar → Permissions → Microphone → Allow, then refresh!';
+      if (errName === 'NotReadableError') {
+        friendly = 'Microphone is busy in another app (e.g. WhatsApp call). End the other call and tap Join again!';
+      } else if (errName === 'NotFoundError') {
+        friendly = 'No microphone detected on this device.';
+      }
+      setErrorMsg(`Mic blocked (${errName || 'Permission'}): ${friendly}`);
       soundEngine.playWrong();
       leaveCall();
     } finally {
